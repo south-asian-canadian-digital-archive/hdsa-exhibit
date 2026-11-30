@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "tag": "sacda-exhibit-example",
+  "title": "Example exhibit",
+  "description": "A starting point for a SACDA exhibit.",
+  "entry": "exhibit.js",
+  "globalCss": null,
+  "pages": [
+    {
+      "path": "",
+      "file": "pages/index.html",
+      "title": "Introduction",
+      "description": "The first page of the example exhibit."
+    },
+    {
+      "path": "chapter-1",
+      "file": "pages/chapter-1.html",
+      "title": "Chapter 1",
+      "description": "Each file in src/pages is its own page with its own URL."
+    }
+  ],
+  "source": {
+    "repository": "south-asian-canadian-digital-archive/hdsa-exhibit",
+    "commit": "5ec956cfa9d236ae62fec94168673643bb0816d4"
+  },
+  "builtAt": "2026-11-30T18:22:16.773Z"
+}
