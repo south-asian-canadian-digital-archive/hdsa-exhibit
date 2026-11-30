@@ -1,0 +1,61 @@
+name: Build exhibit
+
+# Every push to main builds the exhibit and commits the output to the
+# `build` branch. The site watches that branch (through a webhook it sets up
+# itself) and deploys each new commit. Never push to `build` by hand.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-branch
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - run: pnpm build
+
+      - name: Commit the build to the build branch
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin build >/dev/null; then
+            git fetch --depth 1 origin build
+            git worktree add --detach out FETCH_HEAD
+          else
+            git worktree add --detach out
+            git -C out checkout --orphan build
+            git -C out rm -rfq .
+          fi
+          find out -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R dist/. out/
+          cd out
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Build output did not change."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Build of ${GITHUB_SHA::7}" \
+              -m "Source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
+          git push origin HEAD:refs/heads/build

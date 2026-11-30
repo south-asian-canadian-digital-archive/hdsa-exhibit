@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exhibit (dev)</title>
+    <link rel="stylesheet" href="/global.css" />
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; }
+      .site-chrome { padding: 1rem 1.25rem; background: #222; color: #eee; }
+    </style>
+  </head>
+  <body>
+    <!-- Stands in for the site's header. The exhibit renders below it. -->
+    <div class="site-chrome">Site header</div>
+    <div id="exhibit"></div>
+    <div class="site-chrome">Site footer</div>
+    <script type="module">
+      // Dev server only: the page comes from ?page=, the exhibit renders in the browser.
+      import config from '/exhibit.config.js';
+      const page = new URLSearchParams(location.search).get('page') ?? '';
+      const el = document.createElement(config.tag);
+      el.setAttribute('page', page);
+      el.setAttribute('page-base', '/?page=');
+      document.getElementById('exhibit').append(el);
+      await import('/src/client.ts');
+    </script>
+  </body>
+</html>

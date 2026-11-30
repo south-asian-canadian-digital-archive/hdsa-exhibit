@@ -1,0 +1,34 @@
+/*
+ * Styles for the exhibit. They live inside the exhibit's shadow root, so they
+ * cannot change the host site and the site's CSS cannot change the exhibit.
+ * Use :host where a normal stylesheet would use :root or body.
+ *
+ * @font-face rules do not work inside a shadow root: put them in
+ * public/global.css, which the host page loads into the document.
+ */
+:host {
+  display: block;
+  --exhibit-ink: #1f1a17;
+  --exhibit-paper: #fbf8f3;
+  --exhibit-accent: #9c3d1c;
+  color: var(--exhibit-ink);
+  background: var(--exhibit-paper);
+  font-family: 'Source Serif 4', Georgia, serif;
+  line-height: 1.6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--exhibit-accent);
+}

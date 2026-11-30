@@ -1,0 +1,25 @@
+{
+  "name": "exhibit-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Template for SACDA exhibits embedded in Drupal pages (Svelte, server-rendered into declarative shadow DOM).",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.js",
+    "preview": "node scripts/preview.js",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "validate": "node scripts/validate.js dist"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.8",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0"
+  },
+  "packageManager": "pnpm@10.22.0",
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,5 @@
+/*
+ * Loaded into the host page's <head>, outside the shadow root. Only put
+ * @font-face rules here: anything else would style the host site too.
+ * Font files go in public/fonts/ and are referenced relative to this file.
+ */
