@@ -1,27 +1,21 @@
 {
   "schema": 1,
-  "tag": "sacda-exhibit-example",
-  "title": "Example exhibit",
-  "description": "A starting point for a SACDA exhibit.",
+  "tag": "sacda-hdsa",
+  "title": "Historic Discrimination of South Asian Canadians in Vancouver, BC",
+  "description": "A timeline of the City of Vancouver’s past decisions and actions that discriminated against South Asian Canadian communities.",
   "entry": "exhibit.js",
   "globalCss": null,
   "pages": [
     {
       "path": "",
       "file": "pages/index.html",
-      "title": "Introduction",
-      "description": "The first page of the example exhibit."
-    },
-    {
-      "path": "chapter-1",
-      "file": "pages/chapter-1.html",
-      "title": "Chapter 1",
-      "description": "Each file in src/pages is its own page with its own URL."
+      "title": "Historic Discrimination of South Asian Canadians in Vancouver, BC",
+      "description": "A timeline of the City of Vancouver’s past decisions and actions that discriminated against South Asian Canadian communities."
     }
   ],
   "source": {
     "repository": "south-asian-canadian-digital-archive/hdsa-exhibit",
-    "commit": "5ec956cfa9d236ae62fec94168673643bb0816d4"
+    "commit": "4212ab5e3ffb991b7f0ff7b1b19633f24bc8ffc5"
   },
-  "builtAt": "2026-11-30T18:22:16.773Z"
+  "builtAt": "2026-12-01T22:00:25.344Z"
 }
