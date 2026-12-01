@@ -17,6 +17,7 @@ Local changes:
   up to eight label rows (the HDSA timeline has many events close together).
 - `TimeNav.svelte` / `SlidePlayer.svelte`: new `initialZoom` prop (navigator zoom on
   load, starting at the first event).
+- `SlidePlayer.svelte`: new `onslide` callback with the index of the slide on show.
 - `TimeNav.svelte`: labels, dots, span bars and leader lines carry
   `data-id={event.unique_id}`, so an embedder can style marks per event.
 

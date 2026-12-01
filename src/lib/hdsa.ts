@@ -77,20 +77,16 @@ function opening(events: HdsaEvent[]): TLEvent {
   };
 }
 
-export function view(data: HdsaData, section: string, subsection: string): TLTimeline {
-  if (section === 'all') return { title: opening(data.events), events: data.events.map(strip) };
-  const meta = SECTIONS.find((s) => s.id === section);
-  const events = data.events.filter((e) => e.section === section && (subsection === 'all' || e.subsection === subsection));
-  const subs = subsectionsOf(data.events, section);
-  const intro =
-    subsection === 'all'
-      ? `<p>${events.length} entries${subs.length > 1 ? ` in ${subs.length} parts: ${subs.join(' · ')}` : ''}.</p>`
-      : `<p>Part of ${meta?.name ?? ''}. ${events.length} entries.</p>`;
-  return {
-    title: {
-      text: { headline: subsection === 'all' ? (meta?.name ?? '') : subsection, text: intro },
-      background: { color: meta?.color }
-    },
-    events: events.map(strip)
-  };
+export function view(data: HdsaData): TLTimeline {
+  return { title: opening(data.events), events: data.events.map(strip) };
+}
+
+export function slideOf(data: HdsaData, section: string, subsection = 'all'): number {
+  if (section === 'all') return 0;
+  const i = data.events.findIndex((e) => e.section === section && (subsection === 'all' || e.subsection === subsection));
+  return i < 0 ? 0 : i + 1;
+}
+
+export function eventAt(data: HdsaData, slide: number): HdsaEvent | undefined {
+  return slide > 0 ? data.events[slide - 1] : undefined;
 }

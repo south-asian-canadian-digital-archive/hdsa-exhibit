@@ -2,18 +2,25 @@
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import type { TLTimeline } from '@knight-lab/timeline-ng-core';
-  import { SECTIONS, SHEET_URL, prepare, subsectionsOf, view, type HdsaData } from './hdsa';
+  import { SECTIONS, SHEET_URL, eventAt, prepare, slideOf, subsectionsOf, view, type HdsaData } from './hdsa';
 
-  type PlayerProps = { timeline: TLTimeline; theme?: 'light' | 'dark' | 'auto'; initialZoom?: number };
+  type PlayerProps = {
+    timeline: TLTimeline;
+    theme?: 'light' | 'dark' | 'auto';
+    initialZoom?: number;
+    initialIndex?: number;
+    onslide?: (index: number) => void;
+  };
 
   let Player = $state<Component<PlayerProps> | null>(null);
   let data = $state<HdsaData | null>(null);
   let error = $state('');
   let section = $state('all');
   let subsection = $state('all');
+  let target = $state(0);
 
+  const timeline = $derived(data ? view(data) : null);
   const subsections = $derived(data && section !== 'all' ? subsectionsOf(data.events, section) : []);
-  const timeline = $derived(data ? view(data, section, subsection) : null);
   const current = $derived(SECTIONS.find((s) => s.id === section));
   const color = $derived(current?.color ?? '#414042');
   const ink = $derived(current?.ink ?? '#ffffff');
@@ -29,9 +36,28 @@
     Player = SlidePlayer as unknown as Component<PlayerProps>;
   });
 
-  function pick(id: string) {
+
+  function pick(id: string, sub = 'all') {
+    if (!data) return;
     section = id;
-    subsection = 'all';
+    subsection = sub;
+    target = slideOf(data, id, sub);
+  }
+
+  function follow(index: number) {
+    if (!data) return;
+    target = index;
+    const event = eventAt(data, index);
+    if (!event) {
+      section = 'all';
+      subsection = 'all';
+      return;
+    }
+    if (event.section && event.section !== section) {
+      section = event.section;
+      subsection = 'all';
+    }
+    if (subsection !== 'all' && event.subsection !== subsection) subsection = 'all';
   }
 </script>
 
@@ -51,9 +77,9 @@
 
     {#if subsections.length}
       <nav class="chips" aria-label="Subsections">
-        <button type="button" aria-pressed={subsection === 'all'} onclick={() => (subsection = 'all')}>All parts</button>
+        <button type="button" aria-pressed={subsection === 'all'} onclick={() => pick(section)}>Start of section</button>
         {#each subsections as u (u)}
-          <button type="button" aria-pressed={subsection === u} onclick={() => (subsection = u)}>{u}</button>
+          <button type="button" aria-pressed={subsection === u} onclick={() => pick(section, u)}>{u}</button>
         {/each}
       </nav>
     {/if}
@@ -61,9 +87,7 @@
 
   <div class="stage">
     {#if Player && timeline}
-      {#key `${section}/${subsection}`}
-        <Player {timeline} theme="light" initialZoom={section === 'all' ? 2.5 : 1} />
-      {/key}
+      <Player {timeline} theme="light" initialZoom={2.5} initialIndex={target} onslide={follow} />
     {:else if error}
       <p class="status">The timeline could not be loaded. {error}</p>
     {:else}

@@ -38,6 +38,8 @@
     autofocus?: boolean;
     /** Navigator zoom factor on load: 1 shows the whole range, 3 a third of it, starting at the first event. */
     initialZoom?: number;
+    /** Called with the index of the slide on show, on load and after every move. */
+    onslide?: (index: number) => void;
   }
 
   let {
@@ -51,6 +53,7 @@
     initialIndex = 0,
     autofocus = false,
     initialZoom = 1,
+    onslide,
   }: Props = $props();
 
   const slides: TLEvent[] = $derived.by(() => {
@@ -72,6 +75,10 @@
     }
     const clamped = Math.max(0, Math.min(activeIndex, slides.length - 1));
     if (clamped !== activeIndex) activeIndex = clamped;
+  });
+  $effect(() => {
+    const index = activeIndex;
+    untrack(() => onslide?.(index));
   });
   let prevIndex = $state<number | null>(null);
   let direction = $state<'forward' | 'backward' | 'none'>('none');
