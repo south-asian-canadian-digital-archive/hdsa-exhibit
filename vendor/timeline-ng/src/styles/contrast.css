@@ -1,0 +1,381 @@
+/*
+ * ── highContrast ─────────────────────────────────────────────────────────
+ *
+ * Raises everything to WCAG AAA (7:1) for text and well past the 3:1 non-text
+ * minimum. Worst measured case is 10.04:1 in light and 9.71:1 in dark — both
+ * the accent blue, as a Bluesky-card link and as the nav label's hover colour.
+ *
+ * Those two numbers come out of the contrast lab (`pnpm contrast-lab`), which
+ * reads the rendered elements and composites every partially transparent mark
+ * against what is actually behind it. The figure is the minimum over all 616
+ * threshold-carrying rows: both nav skins x both themes x every slide in the
+ * lab's fixture. It was 15.13 / 15.91 before the sweep described below, which
+ * was the floor of a smaller set — the card the blue link lives on was outside
+ * this file's reach, so it was never in the measurement at all.
+ *
+ * It excludes two things no token can settle. Author-supplied backgrounds:
+ * a dark slide's body copy measures 13.48:1 against the fixture's own
+ * `#102030`, but that is the author's colour. And hover/focus states, which
+ * the lab reads nothing of — those were measured by hand, and the label's
+ * hover colour is where the light-mode floor above comes from.
+ *
+ * This is one axis, not a bundle: it spans the slide and the navigator alike
+ * because contrast is not a property of either in isolation. It composes with
+ * whatever navChrome and font pairing are in effect, and is imported last so
+ * that where it disagrees with them about a color, it wins — an accessibility
+ * mode that a styling choice could override would not be one.
+ *
+ * Note that it deliberately restores boundaries that navChrome='quiet'
+ * removes. In a high-contrast mode an edge is information, not decoration.
+ *
+ * The converse also holds, and is easy to miss: a *duplicated* edge is not
+ * information either. Where two full-contrast rules ended up bounding the
+ * same region — the per-group band rules against the labels they were
+ * compensating for, the axis rule against the track line 20px above it — the
+ * redundant one is dropped rather than kept on principle. Six black lines in
+ * a 130px drawer is not six times the legibility. See the band and axis
+ * blocks below before restoring either.
+ *
+ * Verified in the contrast lab at 21:1 for most marks in both themes.
+ *
+ * Writing this is what surfaced three gaps in the token surface, all now
+ * closed — it uses each of the tokens it originally could not reach:
+ *
+ *   1. `--tl-nav-mark-active` separates the active *mark* color (dot, span
+ *      bar, leader stroke) from `--tl-color-nav-marker-active`, which
+ *      now only sets the active label's text. Previously one token drove both,
+ *      so inverting the active label to light-on-dark — the natural
+ *      high-contrast treatment — also turned the active dot white on a white
+ *      nav and erased it. The label now inverts and the marks stay black.
+ *   2. `--tl-focus-ring-width` / `--tl-focus-ring-offset` / `--tl-focus-ring-color`
+ *      replace what were five hardcoded `2px solid var(--tl-color-accent)`
+ *      declarations across three components. This takes 3px.
+ *   3. `--tl-nav-dot-active-scale` replaces a hardcoded `scale(1.4)`. Under a
+ *      monochrome palette that scale is the *only* thing distinguishing an
+ *      active dot from an inactive one, so it goes to 1.8.
+ *
+ * Finding three of them one at a time was the signal that nobody had swept for
+ * the rest, so the sweep happened; what it found is below, each closed the same
+ * way — a token whose default is the literal the component shipped with, so
+ * every other theme renders byte-identically, plus an override here.
+ *
+ *   4. `.tl-nav__grip`, the drawer's drag handle, was `opacity: 0.2` rising to
+ *      0.5. That is #cccccc on the nav, 1.61:1 light and 1.66:1 dark, for a
+ *      control that owes 3:1 under 1.4.11. Opacity was the whole affordance
+ *      and nothing could reach it.
+ *   5. `.tl-player__btn` — prev, next, fullscreen — was `color: #fff` with a
+ *      blurred drop shadow for separation. A blur is not a measurable ratio,
+ *      and on a light surface the glyph was white on white: 1.00:1. The
+ *      control now takes an opaque fill in this mode so its ratio is a
+ *      property of the token set rather than of whatever media is behind it.
+ *   6. The nav label's hover halo is a knockout in the nav's own colour, and
+ *      at (0,2,0) it out-specified both `--tl-nav-label-ring` and
+ *      `--tl-nav-label-active-ring`. Hovering a label here erased the very
+ *      boundary this mode adds, 1:1. It is `--tl-nav-label-hover-ring` now,
+ *      and keeps the knockout with the edge drawn outside it.
+ *   7. The Bluesky card carried Bluesky's palette as declarations on its own
+ *      element, which beats anything inherited from `.tl-player` — the whole
+ *      card was unreachable. Its text cleared AA but not the 7:1 this file
+ *      promises (handle 6.12:1, link 5.69:1) and its border was 1.30:1.
+ *   8. `--tl-slide-text-scrim` was reachable but never set, so on an image
+ *      background the text's contrast was a property of the photo: over a
+ *      near-white image the body measured 2.33:1 and the headline 2.85:1.
+ *      The component's own default has since been raised from 40% to 72% —
+ *      see the note on that rule — so the default themes no longer depend on
+ *      the photo either. This still takes it further, to 92%, because here
+ *      the photo is the thing that may be given up.
+ *   9. The worst of the lot, and the one the sweep nearly missed: on a dark or
+ *      image background `.tl-slide--dark-bg` flips the slide's palette, but it
+ *      had no `--tl-date-color`. Nothing sets that token in the default
+ *      themes, so the date fell through to `--tl-color-text-muted` and was
+ *      right by accident. This file does set it, at player level, which
+ *      defeated the fallback and left the date dark on the author's dark
+ *      background: 1.09:1. See `--tl-slide-dark-date`.
+ *   10. `--tl-nav-span-bar-opacity` replaces a hardcoded `.75`. This one
+ *      already cleared 3:1 (10.37:1 light, 11.42:1 dark), so it is a
+ *      consistency fix, not a failure: the rule here is that no mark leans on
+ *      opacity. Worth knowing that the lab measured this mark *without*
+ *      compositing its opacity, which is why it read as 21:1 for so long —
+ *      that bug is fixed too. The `:hover` rule on it is still a no-op in the
+ *      default themes, where it resolves to the same 0.75 as the resting
+ *      state; left alone rather than quietly changed.
+ *
+ * Marks considered and deliberately left as they are: `opacity: 0` used for
+ * hiding (`.tl-slide`, `.tl-player__btn:disabled`), the disabled zoom button's
+ * `opacity: 0.3` (1.4.11 exempts inactive controls), the `#000` letterbox
+ * behind a video and the `#111` chrome around an embed (geometry, not marks),
+ * and border-radii and transition durations throughout.
+ */
+
+.tl-player[data-tl-contrast='high'] {
+  --tl-color-surface: #ffffff;
+  --tl-color-text: #000000;
+  --tl-color-text-muted: #262626;
+  --tl-color-border: #000000;
+  --tl-color-accent: #0b3d91;
+  --tl-color-accent-hover: #072a66;
+  --tl-focus-ring-width: 3px;
+  --tl-focus-ring-offset: 3px;
+
+  /* Type: heavier and slightly larger, since weight carries meaning here. */
+  --tl-headline-color: #000000;
+  --tl-headline-weight: 800;
+  --tl-body-color: #1a1a1a;
+  --tl-body-size: 1.05rem;
+  --tl-body-line-height: 1.7;
+  --tl-date-color: #262626;
+  --tl-date-weight: 700;
+
+  /* Nav: white ground, black marks, a hard 2px rule instead of a soft tint. */
+  --tl-color-nav-bg: #ffffff;
+  --tl-nav-border-top: 2px solid #000000;
+  --tl-color-nav-marker: #000000;
+  /* Active label text — inverted; marks stay black via --tl-nav-mark-active. */
+  --tl-color-nav-marker-active: #ffffff;
+  --tl-nav-mark-active: #000000;
+  --tl-color-nav-marker-hover: #0b3d91;
+  --tl-nav-dot-active-scale: 1.8;
+
+  /*
+   * Inactive labels keep a visible 1px edge — in a high-contrast mode a
+   * boundary is information — and the active label inverts outright.
+   */
+  --tl-nav-label-bg: #ffffff;
+  --tl-nav-label-ring: 0 0 0 1px #000000;
+  --tl-nav-label-active-bg: #1a1a1a;
+  --tl-nav-label-active-ring: 0 0 0 2px #000000;
+  --tl-nav-label-active-weight: 700;
+  --tl-nav-label-radius: 2px;
+  --tl-nav-label-padding: 2px 6px;
+
+  --tl-nav-axis-bg: #ffffff;
+  /*
+   * No rule above the axis. This is not the "quiet" mode's missing edge
+   * returning to decoration — the boundary is already there and already at
+   * full contrast: .tl-nav__track::before draws the marker line ~20px above
+   * this border, so the two stacked as parallel full-bleed blacks with the
+   * tick labels pinched between them. The track line is the one the marks
+   * actually connect to, so it keeps the edge and this one goes.
+   */
+  --tl-nav-axis-border-top: none;
+  --tl-nav-axis-tick-color: #000000;
+  --tl-nav-axis-tick-opacity: 1;
+  --tl-nav-axis-color: #1a1a1a;
+
+  --tl-nav-gutter-bg: #ffffff;
+  --tl-nav-gutter-border: 1px solid #000000;
+
+  /* No mark relies on opacity to be legible. */
+  --tl-nav-leader-opacity: 1;
+  --tl-nav-leader-active-opacity: 1;
+  --tl-nav-track-opacity: 1;
+
+  /*
+   * Group bands: zebra, not rules.
+   *
+   * A black 1px border-bottom per band is drawn full-bleed, so a three-group
+   * timeline stacked three black rules across the whole navigator on top of
+   * the 2px nav rule and the track line — six horizontal lines in a 130px
+   * drawer, which read as noise rather than structure.
+   *
+   * The rules were also covering for the labels. The group name shipped at
+   * --tl-color-text-muted * 0.55 opacity, which computes to #888 on white:
+   * 3.54:1 at 9.6px. That failed AA outright in the one mode that promises
+   * AAA, so in the mode where group identity should be loudest the names were
+   * the faintest text on screen and the rules were doing their job for them.
+   *
+   * So the label carries the contrast now (21:1) and the fill carries the
+   * alternation. The tint is deliberately soft: a fill dark enough to clear
+   * 3:1 on its own would be about #949494, and black body text on that is
+   * only 4.1:1 — it would buy a boundary by breaking the 7:1 floor this file
+   * exists to hold. The fill is not the information here; the name is.
+   *
+   * The label keeps one treatment on every band rather than inverting on the
+   * alternates. An inverted chip was tried and dropped: it reads as a
+   * highlight — the player already uses exactly that move for the *active*
+   * slide's nav label (--tl-nav-label-active-bg) — so it says "selected"
+   * where nothing is selected. It was never buying contrast either; the
+   * label is 17.9:1 on the light tint and 17.0:1 on the dark one unaided.
+   */
+  --tl-nav-band-border: none;
+  --tl-nav-band-alt-bg: #ededed;
+  --tl-nav-group-name-color: #000000;
+  --tl-nav-group-name-opacity: 1;
+  --tl-nav-group-name-weight: 800;
+
+  /*
+   * Controls and surfaces the sweep found unreachable. Each one is a token
+   * whose default is the value the component shipped with, so every other
+   * theme renders byte-identically; only the overrides below are new.
+   */
+
+  /* Drag handle: opacity 0.2 computed to #cccccc on the nav, 1.61:1 — a
+     control, so 1.4.11's 3:1 applies. Nothing but opacity carried it. */
+  --tl-nav-grip-opacity: 1;
+  --tl-nav-grip-hover-opacity: 1;
+
+  /* Span bars cleared 3:1 even at 0.75, but the mode's rule is that no mark
+     leans on opacity; at 1 the I-beam matches the dots and the leaders. */
+  --tl-nav-span-bar-opacity: 1;
+  --tl-nav-span-bar-hover-opacity: 1;
+
+  /*
+   * The hover halo is a knockout in the nav's own colour, and at (0,2,0) it
+   * out-specified both --tl-nav-label-ring and --tl-nav-label-active-ring —
+   * so hovering a label in this mode erased the very boundary the mode adds,
+   * measuring 1:1. Keep the knockout for separation and put the edge outside
+   * it, so the label still reads as lifted and still has an edge.
+   */
+  --tl-nav-label-hover-ring: 0 0 0 3px #ffffff, 0 0 0 4px #000000;
+  --tl-nav-label-active-hover-ring: 0 0 0 3px #ffffff, 0 0 0 4px #000000;
+
+  /*
+   * Prev/next and fullscreen glyphs are white with a blurred drop shadow,
+   * which is not a contrast mechanism and is not measurable. On a light
+   * surface they computed to white-on-white, 1.00:1. Give the control an
+   * opaque fill so the ratio is a property of the token set, not of whatever
+   * media happens to be behind it, and drop the shadow it no longer needs.
+   */
+  --tl-btn-bg: #ffffff;
+  --tl-btn-color: #000000;
+  /* Hover stays on the same side of the glyph: a dark hover fill under a
+     black glyph would measure ~1.1:1, which is how the default got here. */
+  --tl-btn-bg-hover: #e0e0e0;
+  --tl-btn-text-shadow: none;
+
+  /*
+   * The image-background scrim is 40% black, so the text's contrast is a
+   * property of the photo: over a near-white image the body measured 2.33:1
+   * and the headline 2.85:1. This mode cannot control the photo, so it stops
+   * depending on it.
+   */
+  --tl-slide-text-scrim: rgba(0, 0, 0, 0.92);
+
+  /*
+   * A dark or image background is the author's colour, not this file's, so the
+   * slide's own palette has to win there — and --tl-date-color, set above for
+   * a light ground, was overriding it. The date measured 1.09:1 on a dark
+   * slide and 1.22:1 on the scrim. Only the date is raised: headline, body and
+   * muted text already clear AAA against a dark ground through the component's
+   * own defaults, and pushing them all to white would flatten the hierarchy
+   * without buying a single ratio.
+   */
+  --tl-slide-dark-date: #ffffff;
+
+  /*
+   * The Bluesky card shipped Bluesky's palette as declarations on its own
+   * element, out of reach of any skin. Its text cleared AA but not the 7:1
+   * this file promises (handle 6.12:1, link 5.69:1) and its border was
+   * 1.30:1.
+   */
+  --tl-bsky-card-bg: #ffffff;
+  --tl-bsky-card-nested-bg: #ffffff;
+  --tl-bsky-card-border: #000000;
+  --tl-bsky-card-text: #000000;
+  --tl-bsky-card-muted: #262626;
+  --tl-bsky-card-link: #0b3d91;
+}
+
+.tl-player[data-tl-contrast='high'][data-tl-theme='dark'] {
+  --tl-color-bg: #000000;
+  --tl-color-surface: #000000;
+  --tl-color-text: #ffffff;
+  --tl-color-text-muted: #e0e0e0;
+  --tl-color-border: #ffffff;
+  --tl-color-accent: #7fb2ff;
+  --tl-color-accent-hover: #a9cbff;
+
+  --tl-headline-color: #ffffff;
+  --tl-body-color: #f0f0f0;
+  --tl-date-color: #e0e0e0;
+
+  --tl-color-nav-bg: #000000;
+  --tl-nav-border-top: 2px solid #ffffff;
+  --tl-color-nav-marker: #ffffff;
+  --tl-color-nav-marker-active: #000000;
+  --tl-nav-mark-active: #ffffff;
+  --tl-color-nav-marker-hover: #7fb2ff;
+
+  --tl-nav-label-bg: #000000;
+  --tl-nav-label-ring: 0 0 0 1px #ffffff;
+  --tl-nav-label-active-bg: #ffffff;
+  --tl-nav-label-active-ring: 0 0 0 2px #ffffff;
+
+  --tl-nav-axis-bg: #000000;
+  --tl-nav-axis-tick-color: #ffffff;
+  --tl-nav-axis-color: #f0f0f0;
+
+  --tl-nav-gutter-bg: #000000;
+  --tl-nav-gutter-border: 1px solid #ffffff;
+
+  /* Zebra and chip inverted for the dark ground; see the light block above. */
+  --tl-nav-band-alt-bg: #1c1c1c;
+  --tl-nav-group-name-color: #ffffff;
+
+  --tl-nav-label-hover-ring: 0 0 0 3px #000000, 0 0 0 4px #ffffff;
+  --tl-nav-label-active-hover-ring: 0 0 0 3px #000000, 0 0 0 4px #ffffff;
+
+  --tl-btn-bg: #000000;
+  --tl-btn-color: #ffffff;
+  --tl-btn-bg-hover: #1a1a1a;
+
+  --tl-bsky-card-bg: #000000;
+  --tl-bsky-card-nested-bg: #000000;
+  --tl-bsky-card-border: #ffffff;
+  --tl-bsky-card-text: #ffffff;
+  --tl-bsky-card-muted: #e0e0e0;
+  --tl-bsky-card-link: #7fb2ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tl-player[data-tl-contrast='high']:not([data-tl-theme='light']) {
+    --tl-color-bg: #000000;
+    --tl-color-surface: #000000;
+    --tl-color-text: #ffffff;
+    --tl-color-text-muted: #e0e0e0;
+    --tl-color-border: #ffffff;
+    --tl-color-accent: #7fb2ff;
+    --tl-color-accent-hover: #a9cbff;
+
+    --tl-headline-color: #ffffff;
+    --tl-body-color: #f0f0f0;
+    --tl-date-color: #e0e0e0;
+
+    --tl-color-nav-bg: #000000;
+    --tl-nav-border-top: 2px solid #ffffff;
+    --tl-color-nav-marker: #ffffff;
+    --tl-color-nav-marker-active: #000000;
+    --tl-nav-mark-active: #ffffff;
+    --tl-color-nav-marker-hover: #7fb2ff;
+
+    --tl-nav-label-bg: #000000;
+    --tl-nav-label-ring: 0 0 0 1px #ffffff;
+    --tl-nav-label-active-bg: #ffffff;
+    --tl-nav-label-active-ring: 0 0 0 2px #ffffff;
+
+    --tl-nav-axis-bg: #000000;
+    --tl-nav-axis-tick-color: #ffffff;
+    --tl-nav-axis-color: #f0f0f0;
+
+    --tl-nav-gutter-bg: #000000;
+    --tl-nav-gutter-border: 1px solid #ffffff;
+
+    /* Zebra and chip inverted for the dark ground; see the light block above. */
+    --tl-nav-band-alt-bg: #1c1c1c;
+    --tl-nav-group-name-color: #ffffff;
+
+    --tl-nav-label-hover-ring: 0 0 0 3px #000000, 0 0 0 4px #ffffff;
+    --tl-nav-label-active-hover-ring: 0 0 0 3px #000000, 0 0 0 4px #ffffff;
+
+    --tl-btn-bg: #000000;
+    --tl-btn-color: #ffffff;
+    --tl-btn-bg-hover: #1a1a1a;
+
+    --tl-bsky-card-bg: #000000;
+    --tl-bsky-card-nested-bg: #000000;
+    --tl-bsky-card-border: #ffffff;
+    --tl-bsky-card-text: #ffffff;
+    --tl-bsky-card-muted: #e0e0e0;
+    --tl-bsky-card-link: #7fb2ff;
+  }
+}

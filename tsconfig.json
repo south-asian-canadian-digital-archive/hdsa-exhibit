@@ -8,6 +8,10 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@knight-lab/timeline-ng": ["./vendor/timeline-ng/src/index.ts"]
+    },
     "types": [
       "vite/client",
       "svelte"

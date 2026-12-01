@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { fileURLToPath } from 'node:url';
 import config from './exhibit.config.js';
 
 // The site that hosts the exhibit decides where its files live, so the build
@@ -11,6 +12,11 @@ export const ASSET_BASE = '/__EXHIBIT_ASSET_BASE__/';
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? ASSET_BASE : '/',
   plugins: [svelte()],
+  resolve: {
+    alias: {
+      '@knight-lab/timeline-ng': fileURLToPath(new URL('./vendor/timeline-ng/src/index.ts', import.meta.url))
+    }
+  },
   define: {
     __EXHIBIT_TAG__: JSON.stringify(config.tag)
   },
