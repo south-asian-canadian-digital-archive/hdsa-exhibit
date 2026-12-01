@@ -124,5 +124,57 @@ img {
 .tl-slide .hdsa-credit {
   margin-top: 1.5rem;
   font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 0.8;
+}
+
+.tl-slide:has(.hdsa-cover) {
+  --tl-slide-text-scrim: transparent;
+  --tl-slide-text-scrim-blur: 0px;
+}
+
+.tl-slide:has(.hdsa-cover)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--tl-nav-overlap, 0px);
+  height: 40%;
+  background: linear-gradient(to top, rgb(20 20 22 / 0.7) 0%, rgb(20 20 22 / 0) 100%);
+  pointer-events: none;
+}
+
+.tl-slide__text:has(.hdsa-cover) {
+  z-index: 1;
+  position: absolute;
+  right: calc(var(--tl-btn-size, 2.5rem) + 0.5rem);
+  bottom: calc(var(--tl-nav-overlap, 0px) + 0.5rem);
+  left: auto;
+  top: auto;
+  width: auto;
+  max-width: calc(100% - 2 * var(--tl-btn-size, 2.5rem) - 2rem);
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+  box-shadow: none;
+}
+
+.tl-slide__text:has(.hdsa-cover)::before,
+.tl-slide__text:has(.hdsa-cover)::after {
+  display: none;
+}
+
+.tl-slide .tl-slide__text p.hdsa-cover {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: right;
+  color: rgb(255 255 255 / 0.75);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  opacity: 1;
 }

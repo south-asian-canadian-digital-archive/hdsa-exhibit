@@ -29,9 +29,9 @@
 
 <section class="hero" bind:this={hero} style="--hero: url('{asset('images/hero.webp')}')">
   <div class="wrap">
-    <h1>Historic Discrimination of South Asian Canadians in Vancouver, British Columbia</h1>
+    <h1>Historic Discrimination of<br class="wide" /> South Asian Canadians in Vancouver,<br class="wide" /> British Columbia</h1>
   </div>
-  <p class="credit">Clearing of Second Shaughnessy Heights for subdivision, 1912. City of Vancouver Archives, AM54-S4-: Van Sc P122.</p>
+  <p class="credit" title="Clearing of Second Shaughnessy Heights for subdivision, 1912. City of Vancouver Archives, AM54-S4-: Van Sc P122.">*Clearing of Second Shaughnessy Heights for subdivision, 1912. City of Vancouver Archives, AM54-S4-: Van Sc P122.</p>
 </section>
 
 <Divider />
@@ -39,7 +39,7 @@
 <section class="about">
   <figure class="photo">
     <img src={asset('images/burn-pile.webp')} alt="A burn pile in a Vancouver residential area" loading="lazy" />
-    <figcaption>Burn pile in a residential area. City of Vancouver Archives, CVA 312-21.</figcaption>
+    <figcaption title="Burn pile in a residential area. City of Vancouver Archives, CVA 312-21.">*Burn pile in a residential area. City of Vancouver Archives, CVA 312-21.</figcaption>
   </figure>
   <div class="wrap grid">
     <h2>About the project</h2>
@@ -97,9 +97,8 @@
     width: 100%;
   }
   h1 {
-    max-width: 24ch;
     margin: 0;
-    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-size: clamp(1.75rem, 4.5vw, 3.5rem);
     line-height: 1.05;
     color: #fff;
   }
@@ -107,10 +106,13 @@
     position: absolute;
     right: 1rem;
     bottom: 0.5rem;
-    max-width: 60ch;
+    left: 1rem;
     margin: 0;
     font-size: 0.75rem;
     text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: rgb(255 255 255 / 0.75);
   }
   .about {
@@ -143,6 +145,9 @@
     bottom: 0.5rem;
     z-index: 1;
     font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: rgb(255 255 255 / 0.75);
   }
   .grid {
@@ -179,6 +184,9 @@
     }
   }
   @media (max-width: 767px) {
+    .wide {
+      display: none;
+    }
     .hero {
       padding-bottom: 5rem;
     }

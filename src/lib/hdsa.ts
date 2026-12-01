@@ -4,7 +4,7 @@ import { asset } from './exhibit';
 export const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQHe0GvQTvpbeVNrxcMAqrZieTjKLDQ6dfI6rw_ZTByz7XjRKg4kClZPmE9JI-HHnJ1V5QeGb8o81ek/pubhtml';
 
 export const SECTIONS = [
-  { id: '1', name: 'Discriminatory Legislation', color: '#134959', ink: '#ffffff' },
+  { id: '1', name: 'Discriminatory Legislations', color: '#134959', ink: '#ffffff' },
   { id: '2', name: 'Racist Incidents', color: '#f99d2a', ink: '#414042' },
   { id: '3', name: 'Erasure & Displacement', color: '#11808d', ink: '#ffffff' },
   { id: '4', name: 'Human Rights Violations', color: '#414042', ink: '#ffffff' }
@@ -61,24 +61,18 @@ function strip({ section: _s, subsection: _u, ...e }: HdsaEvent): TLEvent {
   return e;
 }
 
-function opening(events: HdsaEvent[]): TLEvent {
-  const years = events.map((e) => Number(e.start_date?.year)).filter((y) => y > 0);
-  const range = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
-  const names = SECTIONS.map((s) => s.name);
+function opening(): TLEvent {
   return {
     text: {
-      headline: `The timeline${range ? `, ${range}` : ''}`,
-      text:
-        `<p>This timeline brings together ${events.length} records of the City of Vancouver’s decisions and actions that affected South Asian Canadians.</p>` +
-        `<p>It is arranged in four sections: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}. Use the arrows or the navigator below to move through the entries, or choose a section above.</p>` +
-        `<p class="hdsa-credit">Background: Wooden bridge over slough at Jericho Beach. City of Vancouver Archives.</p>`
+      headline: '',
+      text: '<p class="hdsa-credit hdsa-cover">*Wooden bridge over slough at Jericho Beach. City of Vancouver Archives.</p>'
     },
     background: { url: asset('images/jericho.webp'), color: '#414042' }
   };
 }
 
 export function view(data: HdsaData): TLTimeline {
-  return { title: opening(data.events), events: data.events.map(strip) };
+  return { title: opening(), events: data.events.map(strip) };
 }
 
 export function slideOf(data: HdsaData, section: string, subsection = 'all'): number {
