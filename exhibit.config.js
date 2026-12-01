@@ -3,8 +3,8 @@
 export default {
   // Custom element name. It must contain a hyphen and be unique to this
   // exhibit, e.g. "sacda-union-zindabad".
-  tag: 'sacda-exhibit-example',
+  tag: 'sacda-hdsa',
   // Fallback title and description for pages that do not set their own meta.
-  title: 'Example exhibit',
-  description: 'A starting point for a SACDA exhibit.'
+  title: 'Historic Discrimination of South Asian Canadians in Vancouver, BC',
+  description: 'A timeline of the City of Vancouver’s past decisions and actions that discriminated against South Asian Canadian communities.'
 };

@@ -1,19 +1,18 @@
-/*
- * Styles for the exhibit. They live inside the exhibit's shadow root, so they
- * cannot change the host site and the site's CSS cannot change the exhibit.
- * Use :host where a normal stylesheet would use :root or body.
- *
- * @font-face rules do not work inside a shadow root: put them in
- * public/global.css, which the host page loads into the document.
- */
 :host {
   display: block;
-  --exhibit-ink: #1f1a17;
-  --exhibit-paper: #fbf8f3;
-  --exhibit-accent: #9c3d1c;
+  --exhibit-ink: #414042;
+  --exhibit-paper: #f7f6f3;
+  --exhibit-line: #e5e5e5;
+  --exhibit-muted: #6d6e71;
+  --exhibit-muted-bg: #f1f2f2;
+  --exhibit-brand: #f99d2a;
+  --exhibit-brand-light: #ffedc2;
+  --exhibit-teal: #11808d;
+  --exhibit-teal-dark: #134959;
+  --exhibit-font: brandon-grotesque, 'Helvetica Neue', Arial, sans-serif;
   color: var(--exhibit-ink);
   background: var(--exhibit-paper);
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--exhibit-font);
   line-height: 1.6;
 }
 
@@ -29,6 +28,101 @@ img {
   display: block;
 }
 
-a {
-  color: var(--exhibit-accent);
+.tl-player.tl-player[data-tl-font] {
+  --tl-font-heading: var(--exhibit-font);
+  --tl-font-body: var(--exhibit-font);
+  --tl-headline-color: var(--exhibit-ink);
+  --tl-color-bg: var(--exhibit-paper);
+  --tl-color-nav-bg: var(--exhibit-muted-bg);
+  --tl-nav-border-top: 1px solid var(--exhibit-line);
+  --tl-nav-label-bg: #ffffff;
+  --tl-nav-label-radius: 0;
+  --tl-nav-label-padding: 1px 7px;
+  --tl-nav-label-active-weight: 700;
+  --tl-slide-padding: 2.5rem;
+  --tl-btn-bg: rgb(0 0 0 / 0.35);
+  --tl-btn-bg-hover: rgb(0 0 0 / 0.5);
+  --tl-btn-color: #ffffff;
+  --tl-btn-text-shadow: none;
+}
+
+[data-id^='s1-'] {
+  --mark: #134959;
+  --mark-ink: #ffffff;
+}
+
+[data-id^='s2-'] {
+  --mark: #f99d2a;
+  --mark-ink: #414042;
+}
+
+[data-id^='s3-'] {
+  --mark: #11808d;
+  --mark-ink: #ffffff;
+}
+
+[data-id^='s4-'] {
+  --mark: #414042;
+  --mark-ink: #ffffff;
+}
+
+[data-id] {
+  --tl-color-nav-marker: var(--mark, var(--exhibit-ink));
+  --tl-color-nav-marker-hover: var(--mark, var(--exhibit-ink));
+  --tl-color-nav-marker-active: var(--mark, var(--exhibit-ink));
+  --tl-nav-mark-active: var(--mark, var(--exhibit-ink));
+}
+
+.tl-nav__label[data-id] {
+  --tl-color-nav-marker: var(--exhibit-ink);
+  --tl-color-nav-marker-hover: var(--exhibit-ink);
+  --tl-nav-label-ring: 0 0 0 1px #d9d9d9;
+  --tl-nav-label-hover-ring: 0 0 0 1px var(--mark, var(--exhibit-ink));
+  --tl-nav-label-active-bg: var(--mark, var(--exhibit-ink));
+  --tl-nav-label-active-ring: 0 0 0 1px var(--mark, var(--exhibit-ink));
+  --tl-nav-label-active-hover: var(--mark-ink, #ffffff);
+  --tl-color-nav-marker-active: var(--mark-ink, #ffffff);
+}
+
+.hdsa-sub {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--exhibit-ink);
+}
+
+.hdsa-sub[data-section='1'] {
+  background: #134959;
+}
+
+.hdsa-sub[data-section='2'] {
+  background: #f99d2a;
+  color: #414042;
+}
+
+.hdsa-sub[data-section='3'] {
+  background: #11808d;
+}
+
+.hdsa-sub[data-section='4'] {
+  background: #414042;
+}
+
+.hdsa-src {
+  margin-top: 1.25rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--exhibit-muted-bg);
+  font-size: 0.85rem;
+  color: var(--exhibit-muted);
+}
+
+.tl-slide .hdsa-credit {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
 }
