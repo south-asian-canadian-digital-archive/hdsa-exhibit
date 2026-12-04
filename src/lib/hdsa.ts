@@ -63,7 +63,14 @@ export function prepare(timeline: TLTimeline): HdsaData {
     const link = e.text?.text?.match(HREF)?.[1] ?? '';
     return { ...clean(e), unique_id: `s${section || 0}-${i}`, section, subsection, link };
   });
+  events.sort((a, b) => when(a) - when(b));
   return { title: timeline.title ? clean(timeline.title) : undefined, events };
+}
+
+function when(e: TLEvent): number {
+  const d = e.start_date;
+  if (!d) return Infinity;
+  return Number(d.year) * 10000 + Number(d.month ?? 0) * 100 + Number(d.day ?? 0);
 }
 
 export function subsectionsOf(events: HdsaEvent[], section: string): string[] {
