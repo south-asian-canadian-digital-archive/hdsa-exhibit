@@ -63,6 +63,7 @@
 
 <div class="explorer" style="--c: {color}; --c-ink: {ink}">
   <div class="wrap">
+    <div class="head">
     <h2>Timeline</h2>
     <nav class="tabs" aria-label="Sections">
       <button type="button" class="tab" style="--tab: #414042; --tab-ink: #fff" aria-pressed={section === 'all'} onclick={() => pick('all')}>
@@ -74,6 +75,7 @@
         </button>
       {/each}
     </nav>
+    </div>
 
     {#if subsections.length}
       <nav class="chips" aria-label="Subsections">
@@ -103,16 +105,20 @@
     margin: 0 auto;
     padding-inline: 1rem;
   }
+  .head {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 3rem 1.5rem;
+  }
   h2 {
-    margin: 0 0 1.25rem;
-    font-size: 2rem;
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
     line-height: 1.1;
   }
   .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin: 0 0 1rem;
   }
   .tab {
     display: inline-flex;
@@ -170,8 +176,9 @@
   }
   .stage {
     height: max(90vh, 560px);
-    border-top: 1px solid #e5e5e5;
-    background: var(--exhibit-paper);
+    margin-inline: 0.75rem;
+    border: 2px solid var(--exhibit-ink);
+    background: #fff;
     --tl-color-accent: #11808d;
     --tl-body-link-color: #11808d;
   }
@@ -185,6 +192,12 @@
   @media (min-width: 768px) {
     .wrap {
       padding-inline: 4rem;
+    }
+    .stage {
+      margin-inline: 2rem;
+    }
+    .head {
+      padding-top: 3.5rem;
     }
   }
 </style>

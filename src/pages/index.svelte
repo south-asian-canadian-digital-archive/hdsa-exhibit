@@ -74,6 +74,37 @@
 
 <Divider />
 
+<section class="about flip">
+  <figure class="photo">
+    <img src={asset('images/acknowledgements.webp')} alt="A group of Sikh men in the rain on the Vancouver waterfront" loading="lazy" />
+    <figcaption title="Group of Sikh men in the rain on the waterfront. City of Vancouver Archives, CVA 1376-510.">*Group of Sikh men in the rain on the waterfront. City of Vancouver Archives, CVA 1376-510.</figcaption>
+  </figure>
+  <div class="wrap grid">
+    <h2>Acknowledgements</h2>
+    <div class="text">
+      <p>
+        This timeline was developed in the fall of 2026 as part of the research undertaken by the
+        core research team in partnership with the City of Vancouver’s Cultural Redress team within
+        Arts, Culture and Community Services, for the Historical Discrimination of South Asian
+        Canadians project.
+      </p>
+      <p>
+        Drawing on a rich body of archival records, historical newspapers, ephemera, published
+        scholarship, and community histories, the timeline documents the experiences of South Asian
+        Canadians between 1904 and 1970, with particular attention to the history of racial
+        discrimination and exclusion, community resistance, and advocacy for equal rights.
+      </p>
+      <p>
+        We gratefully acknowledge the individuals, families, communities, institutions, and
+        researchers whose dedication to preserving, documenting, and sharing South Asian Canadian
+        histories has made this exhibition possible.
+      </p>
+    </div>
+  </div>
+</section>
+
+<Divider />
+
 <style>
   .wrap {
     max-width: 64rem;
@@ -175,6 +206,19 @@
     margin: 0 0 1.1rem;
     font-size: 1.1rem;
   }
+  .flip .photo {
+    inset: 0 0 0 auto;
+  }
+  .flip .photo figcaption {
+    text-align: right;
+  }
+  .flip .grid h2 {
+    order: 2;
+    padding-left: 2rem;
+  }
+  .flip .grid .text {
+    order: 1;
+  }
   .timeline {
     padding: 0;
   }
@@ -206,6 +250,13 @@
     .grid h2 {
       padding: 2.5rem 0 0;
       color: var(--exhibit-ink);
+    }
+    .flip .grid h2,
+    .flip .grid .text {
+      order: 0;
+    }
+    .flip .grid h2 {
+      padding-left: 0;
     }
     .text {
       padding-block: 1.5rem 3rem;

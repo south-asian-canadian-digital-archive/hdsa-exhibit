@@ -32,7 +32,7 @@ img {
   --tl-font-heading: var(--exhibit-font);
   --tl-font-body: var(--exhibit-font);
   --tl-headline-color: var(--exhibit-ink);
-  --tl-color-bg: var(--exhibit-paper);
+  --tl-color-bg: #fff;
   --tl-color-nav-bg: var(--exhibit-muted-bg);
   --tl-nav-border-top: 1px solid var(--exhibit-line);
   --tl-nav-label-bg: #ffffff;
@@ -151,10 +151,10 @@ img {
   position: absolute;
   right: calc(var(--tl-btn-size, 2.5rem) + 0.5rem);
   bottom: calc(var(--tl-nav-overlap, 0px) + 0.5rem);
-  left: auto;
+  left: calc(var(--tl-btn-size, 2.5rem) + 0.5rem);
   top: auto;
   width: auto;
-  max-width: calc(100% - 2 * var(--tl-btn-size, 2.5rem) - 2rem);
+  max-width: none;
   padding: 0;
   background: none;
   backdrop-filter: none;
@@ -177,4 +177,21 @@ img {
   color: rgb(255 255 255 / 0.75);
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
   opacity: 1;
+}
+
+@container tl-player (max-width: 480px) {
+  .tl-player .tl-player__stage {
+    --tl-btn-size: 2rem;
+  }
+
+  .tl-player .tl-player__stage .tl-slide {
+    padding-inline: 2.5rem;
+  }
+
+  .tl-player .tl-player__stage .tl-player__btn.tl-player__btn--prev,
+  .tl-player .tl-player__stage .tl-player__btn.tl-player__btn--next {
+    top: calc((100% - var(--tl-nav-overlap, 0px)) / 2 - 1.5rem);
+    bottom: auto;
+    height: 3rem;
+  }
 }

@@ -53,6 +53,7 @@
    */
   const TRACK_AREA    = 28;
   const MAX_ROWS      = 8;
+  const COMPACT_ROWS  = 3;
   const LABEL_MAX_PX  = 130;
   const LABEL_GAP_PX  = 6;
   const SHIFT_MAX_PX  = 80;
@@ -584,7 +585,7 @@
 
     if (hasUserAdjustedRows) return;
     if (priorSignature === null || priorSignature !== signature) {
-      displayRows = isCompact ? 0 : Math.max(1, groupThresholdRows, needed);
+      displayRows = isCompact ? Math.min(COMPACT_ROWS, needed) : Math.max(1, groupThresholdRows, needed);
     }
   });
 
