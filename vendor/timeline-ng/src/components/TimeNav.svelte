@@ -52,7 +52,7 @@
    * not smaller still.
    */
   const TRACK_AREA    = 28;
-  const MAX_ROWS      = 8;
+  const MAX_ROWS      = 13;
   const COMPACT_ROWS  = 3;
   const LABEL_MAX_PX  = 130;
   const LABEL_GAP_PX  = 6;

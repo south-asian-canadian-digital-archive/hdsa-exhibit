@@ -24,6 +24,14 @@ if (!TAG_PATTERN.test(config.tag) || RESERVED_TAGS.has(config.tag)) {
 // 1. Browser bundle.
 await build({ logLevel: 'warn' });
 
+// 1b. Link previews for the timeline. A failure only loses the previews.
+try {
+  const { linkPreviews } = await import('./links.js');
+  await writeFile(join(DIST, 'links.json'), JSON.stringify(await linkPreviews()) + '\n');
+} catch (e) {
+  console.warn(`Link previews skipped: ${e.message}`);
+}
+
 // 2. Server bundle, only used here to render the pages.
 await build({
   logLevel: 'warn',

@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import type { TLTimeline } from '@knight-lab/timeline-ng-core';
-  import { SECTIONS, SHEET_URL, eventAt, prepare, slideOf, subsectionsOf, view, type HdsaData } from './hdsa';
+  import { SECTIONS, SHEET_URL, eventAt, prepare, slideOf, subsectionsOf, view, type HdsaData, type LinkPreviews } from './hdsa';
+  import { asset } from './exhibit';
 
   type PlayerProps = {
     timeline: TLTimeline;
@@ -14,12 +15,13 @@
 
   let Player = $state<Component<PlayerProps> | null>(null);
   let data = $state<HdsaData | null>(null);
+  let links = $state<LinkPreviews>({});
   let error = $state('');
   let section = $state('all');
   let subsection = $state('all');
   let target = $state(0);
 
-  const timeline = $derived(data ? view(data) : null);
+  const timeline = $derived(data ? view(data, links) : null);
   const subsections = $derived(data && section !== 'all' ? subsectionsOf(data.events, section) : []);
   const current = $derived(SECTIONS.find((s) => s.id === section));
   const color = $derived(current?.color ?? '#414042');
@@ -27,7 +29,13 @@
 
   onMount(async () => {
     const { SlidePlayer, loadTimeline } = await import('@knight-lab/timeline-ng');
-    const result = await loadTimeline(SHEET_URL);
+    const [result, previews] = await Promise.all([
+      loadTimeline(SHEET_URL),
+      fetch(asset('links.json'))
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}))
+    ]);
+    links = previews as LinkPreviews;
     if (!result.ok) {
       error = result.error;
       return;
@@ -178,7 +186,7 @@
     height: max(90vh, 560px);
     margin-inline: 0.75rem;
     border: 2px solid var(--exhibit-ink);
-    background: #fff;
+    background: var(--exhibit-paper);
     --tl-color-accent: #11808d;
     --tl-body-link-color: #11808d;
   }
@@ -194,6 +202,7 @@
       padding-inline: 4rem;
     }
     .stage {
+      height: calc(max(90vh, 560px) + 9rem);
       margin-inline: 2rem;
     }
     .head {

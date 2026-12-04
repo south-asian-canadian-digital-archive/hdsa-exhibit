@@ -56,6 +56,8 @@
     onslide,
   }: Props = $props();
 
+  const backdropOf = (event: TLEvent) => (event as TLEvent & { backdrop?: string }).backdrop;
+
   const slides: TLEvent[] = $derived.by(() => {
     const evs = reverseOrder ? [...timeline.events].reverse() : timeline.events;
     return timeline.title ? [timeline.title, ...evs] : evs;
@@ -288,6 +290,18 @@
     {/if}
 
     {#each slides as event, i}
+      {@const backdrop = backdropOf(event)}
+      {#if backdrop && Math.abs(i - activeIndex) <= 1}
+        <div
+          class="tl-player__backdrop"
+          class:tl-player__backdrop--active={i === activeIndex}
+          style="background-image: url({JSON.stringify(backdrop)});"
+          aria-hidden="true"
+        ></div>
+      {/if}
+    {/each}
+
+    {#each slides as event, i}
       <SlideContent
         {event}
         active={i === activeIndex}
@@ -335,6 +349,21 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
+  }
+
+  .tl-player__backdrop {
+    position: absolute;
+    inset: -3rem;
+    background-size: cover;
+    background-position: center;
+    filter: blur(var(--tl-backdrop-blur, 28px));
+    opacity: 0;
+    transition: opacity var(--tl-transition-speed) ease;
+    pointer-events: none;
+  }
+
+  .tl-player__backdrop--active {
+    opacity: var(--tl-backdrop-opacity, 0.35);
   }
 
   .tl-player__btn {
