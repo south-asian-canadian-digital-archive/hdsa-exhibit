@@ -11,6 +11,7 @@
     initialZoom?: number;
     initialIndex?: number;
     onslide?: (index: number) => void;
+    step?: (index: number, direction: 1 | -1) => number;
   };
 
   let Player = $state<Component<PlayerProps> | null>(null);
@@ -20,9 +21,10 @@
   let section = $state('all');
   let subsection = $state('all');
   let target = $state(0);
+  let pinned = $state(false);
 
   const timeline = $derived(data ? view(data, links) : null);
-  const subsections = $derived(data && section !== 'all' ? subsectionsOf(data.events, section) : []);
+  const subsections = $derived(data && pinned ? subsectionsOf(data.events, section) : []);
   const current = $derived(SECTIONS.find((s) => s.id === section));
   const color = $derived(current?.color ?? '#414042');
   const ink = $derived(current?.ink ?? '#ffffff');
@@ -47,6 +49,7 @@
 
   function pick(id: string, sub = 'all') {
     if (!data) return;
+    pinned = id !== 'all';
     section = id;
     subsection = sub;
     target = slideOf(data, id, sub);
@@ -57,6 +60,7 @@
     target = index;
     const event = eventAt(data, index);
     if (!event) {
+      pinned = false;
       section = 'all';
       subsection = 'all';
       return;
@@ -67,6 +71,15 @@
     }
     if (subsection !== 'all' && event.subsection !== subsection) subsection = 'all';
   }
+
+  function step(index: number, direction: 1 | -1): number {
+    if (!data || !pinned) return index + direction;
+    for (let i = index + direction; i >= 1 && i <= data.events.length; i += direction) {
+      const e = data.events[i - 1];
+      if (e.section === section && (subsection === 'all' || e.subsection === subsection)) return i;
+    }
+    return -1;
+  }
 </script>
 
 <div class="explorer" style="--c: {color}; --c-ink: {ink}">
@@ -74,11 +87,11 @@
     <div class="head">
     <h2>Timeline</h2>
     <nav class="tabs" aria-label="Sections">
-      <button type="button" class="tab" style="--tab: #414042; --tab-ink: #fff" aria-pressed={section === 'all'} onclick={() => pick('all')}>
+      <button type="button" class="tab" style="--tab: #414042; --tab-ink: #fff" aria-pressed={!pinned} onclick={() => pick('all')}>
         All events
       </button>
       {#each SECTIONS as s (s.id)}
-        <button type="button" class="tab" style="--tab: {s.color}; --tab-ink: {s.ink}" aria-pressed={section === s.id} onclick={() => pick(s.id)}>
+        <button type="button" class="tab" class:current={!pinned && section === s.id} style="--tab: {s.color}; --tab-ink: {s.ink}" aria-pressed={pinned && section === s.id} onclick={() => pick(s.id)}>
           <span class="swatch"></span>{s.name}
         </button>
       {/each}
@@ -87,7 +100,7 @@
 
     {#if subsections.length}
       <nav class="chips" aria-label="Subsections">
-        <button type="button" aria-pressed={subsection === 'all'} onclick={() => pick(section)}>Start of section</button>
+        <button type="button" aria-pressed={subsection === 'all'} onclick={() => pick(section)}>Whole section</button>
         {#each subsections as u (u)}
           <button type="button" aria-pressed={subsection === u} onclick={() => pick(section, u)}>{u}</button>
         {/each}
@@ -97,7 +110,7 @@
 
   <div class="stage">
     {#if Player && timeline}
-      <Player {timeline} theme="light" initialZoom={2.5} initialIndex={target} onslide={follow} />
+      <Player {timeline} theme="light" initialZoom={2.5} initialIndex={target} onslide={follow} {step} />
     {:else if error}
       <p class="status">The timeline could not be loaded. {error}</p>
     {:else}
@@ -142,7 +155,8 @@
     color: var(--exhibit-ink);
     cursor: pointer;
   }
-  .tab:hover {
+  .tab:hover,
+  .tab.current {
     border-color: var(--tab);
   }
   .tab[aria-pressed='true'] {

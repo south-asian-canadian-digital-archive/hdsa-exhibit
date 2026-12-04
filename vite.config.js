@@ -12,9 +12,12 @@ export const ASSET_BASE = '/__EXHIBIT_ASSET_BASE__/';
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? ASSET_BASE : '/',
   plugins: [svelte()],
+  // The timeline player is the sacda branch of the org's timeline-ng fork,
+  // checked out as a submodule. It is compiled from source because the npm
+  // build bundles its own copy of Svelte's runtime.
   resolve: {
     alias: {
-      '@knight-lab/timeline-ng': fileURLToPath(new URL('./vendor/timeline-ng/src/index.ts', import.meta.url))
+      '@knight-lab/timeline-ng': fileURLToPath(new URL('./vendor/timeline-ng/packages/player/src/index.ts', import.meta.url))
     }
   },
   define: {

@@ -1,0 +1,5 @@
+[submodule "vendor/timeline-ng"]
+	path = vendor/timeline-ng
+	url = https://github.com/south-asian-canadian-digital-archive/timeline-ng.git
+	branch = sacda
+	shallow = true
