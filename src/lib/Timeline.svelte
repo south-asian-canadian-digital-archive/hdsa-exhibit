@@ -12,6 +12,7 @@
     initialIndex?: number;
     onslide?: (index: number) => void;
     step?: (index: number, direction: 1 | -1) => number;
+    maxRows?: number;
   };
 
   let Player = $state<Component<PlayerProps> | null>(null);
@@ -22,12 +23,24 @@
   let subsection = $state('all');
   let target = $state(0);
   let pinned = $state(false);
+  let maxRows = $state(13);
+
+  function fitRows() {
+    const h = window.innerHeight;
+    maxRows = h >= 860 ? 13 : h >= 700 ? 8 : 5;
+  }
 
   const timeline = $derived(data ? view(data, links) : null);
   const subsections = $derived(data && pinned ? subsectionsOf(data.events, section) : []);
   const current = $derived(SECTIONS.find((s) => s.id === section));
   const color = $derived(current?.color ?? '#414042');
   const ink = $derived(current?.ink ?? '#ffffff');
+
+  onMount(() => {
+    fitRows();
+    window.addEventListener('resize', fitRows);
+    return () => window.removeEventListener('resize', fitRows);
+  });
 
   onMount(async () => {
     const { SlidePlayer, loadTimeline } = await import('@knight-lab/timeline-ng');
@@ -110,7 +123,7 @@
 
   <div class="stage">
     {#if Player && timeline}
-      <Player {timeline} theme="light" initialZoom={2.5} initialIndex={target} onslide={follow} {step} />
+      <Player {timeline} theme="light" initialZoom={2.5} initialIndex={target} onslide={follow} {step} {maxRows} />
     {:else if error}
       <p class="status">The timeline could not be loaded. {error}</p>
     {:else}
@@ -197,7 +210,8 @@
     color: var(--c-ink);
   }
   .stage {
-    height: max(90vh, 560px);
+    --stage-h: max(90vh, 560px);
+    height: var(--stage-h);
     margin-inline: 0.75rem;
     border: 2px solid var(--exhibit-ink);
     background: var(--exhibit-paper);
@@ -216,7 +230,7 @@
       padding-inline: 4rem;
     }
     .stage {
-      height: calc(max(90vh, 560px) + 9rem);
+      --stage-h: calc(max(90vh, 560px) + 9rem);
       margin-inline: 2rem;
     }
     .head {
