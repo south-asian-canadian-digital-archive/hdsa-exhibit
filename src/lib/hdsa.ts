@@ -49,8 +49,15 @@ function fixMedia(media: TLEvent['media']): TLEvent['media'] {
   return media;
 }
 
+function decade(e: TLEvent): TLEvent {
+  const d = e.start_date;
+  const start = d?.display_date?.trim().match(/^(\d{3}0)s$/)?.[1];
+  if (!d || !start) return e;
+  return { ...e, start_date: { year: Number(start), display_date: d.display_date } };
+}
+
 function clean(e: TLEvent): TLEvent {
-  const { background: _b, group: _g, ...rest } = e;
+  const { background: _b, group: _g, ...rest } = decade(e);
   const media = fixMedia(rest.media);
   const text = rest.text?.text ? { ...rest.text, text: fixLinks(rest.text.text) } : rest.text;
   return { ...rest, ...(media ? { media } : {}), ...(text ? { text } : {}) };
