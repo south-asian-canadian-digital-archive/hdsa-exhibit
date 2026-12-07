@@ -10,6 +10,7 @@
 <script lang="ts">
   import Timeline from '../lib/Timeline.svelte';
   import Divider from '../lib/Divider.svelte';
+  import References from '../lib/References.svelte';
   import { onMount } from 'svelte';
   import { asset } from '../lib/exhibit';
 
@@ -104,6 +105,10 @@
 </section>
 
 <Divider />
+
+<div class="wrap">
+  <References />
+</div>
 
 <style>
   .wrap {
