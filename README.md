@@ -1,72 +1,57 @@
-# SACDA exhibit template
+# Historic Discrimination of South Asian Canadians in Vancouver, BC
 
-Start a new exhibit from this repository (**Use this template** on GitHub). An
-exhibit built from it shows up inside a page of the SACDA site, below the site's
-own header and above its footer, and its text is part of the page's HTML, so
-search engines and link previews read it without running any JavaScript.
+A SACDA exhibit: a timeline of the City of Vancouver's past decisions and actions
+that discriminated against South Asian Canadian communities, made for the City of
+Vancouver's HDSA project. It is shown on an Exhibit page of the SACDA site through
+the `embedded_exhibits` module, and was started from
+[exhibit-template](https://github.com/south-asian-canadian-digital-archive/exhibit-template).
 
 ## How it works
 
-- Each `.svelte` file in `src/pages/` is one page of the exhibit with its own
-  URL: `index.svelte` is the first page, `chapter-1.svelte` is
-  `<exhibit URL>/chapter-1`, `part-2/maps.svelte` is `<exhibit URL>/part-2/maps`.
-- `pnpm build` renders every page to HTML and bundles the code that makes the
-  pages interactive. The output goes to `dist/`.
-- On every push to `main`, GitHub Actions builds the exhibit and commits
-  `dist/` to the `build` branch.
-- The site (Drupal module `embedded_exhibits`) is told about the new commit
-  by a webhook, downloads it, checks it, and publishes it. It places each page
-  in a [declarative shadow root](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template#shadowrootmode),
-  which keeps the exhibit's CSS and the site's CSS apart, then the exhibit's
-  script hydrates the page.
-
-## Start a new exhibit
-
-1. Create a repository from this template in the SACDA organisation.
-2. In `exhibit.config.js`, set `tag` to a name unique to this exhibit (lowercase,
-   with a hyphen, e.g. `sacda-union-zindabad`), and set `title` and `description`.
-3. Replace the example pages in `src/pages/`.
-4. Push to `main`. Check that the **Build exhibit** action passes.
-5. On the site, add the repository to an Exhibit node. The site creates the
-   webhook and the branch rules itself.
+- `src/pages/index.svelte` is the only page: hero, about text, acknowledgements and
+  the timeline.
+- **Timeline content comes from a published Google Sheet** (TimelineJS sheet format;
+  URL in `src/lib/sheet.ts`). The browser loads it when the page opens, so editing the
+  sheet changes the timeline without a rebuild.
+- The sheet's `Group` column is the section (1. Discriminatory Legislation,
+  2. Racist Incidents, 3. Erasure & Displacement, 4. Human Rights Violations).
+  Subsections are a `<span class="hdsa-sub" data-section="N" data-subsection="…">`
+  in the Text column. Section names and colours are in `src/lib/hdsa.ts`.
+- Media are Google Drive files (images as `lh3.googleusercontent.com/d/<id>`, PDFs as
+  Drive preview iframes). The Drive folder must stay shared as "anyone with the link".
+- The player is the `sacda` branch of the organisation's
+  [timeline-ng](https://github.com/south-asian-canadian-digital-archive/timeline-ng)
+  fork, vendored as a git submodule in `vendor/timeline-ng` and aliased in
+  `vite.config.js`.
+- Link previews: at build time `scripts/links.js` reads the sheet, fetches each linked
+  page's Open Graph data and writes `dist/links.json`. Entries with a link and no media
+  show the preview. **New links in the sheet need a rebuild** (run the *Build exhibit*
+  workflow by hand) to get a preview.
 
 ## Develop
 
 ```bash
+git clone --recurse-submodules git@github.com:south-asian-canadian-digital-archive/hdsa-exhibit.git
 pnpm install
-pnpm dev        # dev server, pages render in the browser (?page=chapter-1)
+pnpm dev        # dev server
 pnpm check      # type check
-pnpm build      # render the pages into dist/
+pnpm build      # render into dist/
 pnpm preview    # serve dist/ the way the site does, on http://localhost:4173/
 ```
 
-Use `pnpm preview` before you push: it is the closest to the real site.
+If `vendor/timeline-ng` is empty: `git submodule update --init`.
 
-## Rules
+## Publish
 
-The site decides where the exhibit lives, and the exhibit sits inside a shadow
-root. So:
+Push to `main`. GitHub Actions builds the exhibit and commits `dist/` to the `build`
+branch; the site's webhook deploys it. Never push to `build` by hand. To roll back,
+revert on `main` (the site can also switch to an older release with `drush exrb`).
 
-- **Links between pages:** use `href('chapter-1')` from `src/lib/exhibit.ts`.
-  Never write `/exhibits/...` URLs.
-- **Images and other files:** import them (`import photo from '../assets/photo.jpg'`),
-  or put them in `public/` and use `asset('photo.jpg')`. Never write root-absolute
-  paths like `/photo.jpg`.
-- **Styles:** in `<style>` blocks or `src/styles/shadow.css`. Use `:host` where
-  you would use `:root` or `body`. Site styles do not reach the exhibit.
-- **Fonts:** `@font-face` does not work inside a shadow root. Put `@font-face`
-  rules in `public/global.css` and the font files in `public/fonts/`; the site
-  loads that file into the page.
-- **Content must exist at build time.** Text that is only fetched in the browser
-  (in `onMount` or `$effect`) is not in the HTML, so search engines may not see it.
-- **File types:** only web files are allowed in a build (HTML, CSS, JS, JSON,
-  images, fonts, audio, video, subtitles, PDF). The site rejects a build with
-  anything else.
-- `document.querySelector()` cannot see inside the exhibit. Use Svelte's
-  `bind:this` to reach your own elements.
+## Later
 
-## The build branch
+- Swap the Google Drive media for Islandora media / IIIF URLs once the items are
+  ingested into SACDA.
+- If the `sacda` player changes land upstream, depend on the released
+  `@knight-lab/timeline-ng` instead of the fork.
 
-`build` holds the output of each build, one commit per push to `main`. Do not
-push to it by hand. To roll back, revert the change on `main`; the next build
-replaces the published version.
+See `exhibit-template`'s README for the general rules (links, assets, fonts, shadow DOM).

@@ -1,9 +1,9 @@
 {
-  "name": "exhibit-template",
+  "name": "hdsa-exhibit",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Template for SACDA exhibits embedded in Drupal pages (Svelte, server-rendered into declarative shadow DOM).",
+  "description": "SACDA exhibit: Historic Discrimination of South Asian Canadians in Vancouver, BC (timeline).",
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.js",
