@@ -18,6 +18,7 @@
       <li>Mewa Singh collection</li>
       <li>Mohinder Singh Atwal Family fonds</li>
       <li><a href="https://sacda.ufv.ca/collections/2023_17">Paul Singh Hundal Family fonds</a></li>
+      <li>Manjeet and Harjeet Dhillon Family collection</li>
     </ul>
 
     <h3>Other Archival Repositories and Resources</h3>
@@ -25,6 +26,8 @@
       <li><a href="https://vancouver.ca/your-government/genealogy.aspx">Mountain View Cemetery Archives, City of Vancouver</a></li>
       <li><a href="https://open.library.ubc.ca/collections">University of British Columbia Library Collections</a></li>
       <li><a href="https://www.bclaws.gov.bc.ca/">BC Laws, Government of British Columbia</a></li>
+      <li>SFU Archives</li>
+      <li>City of Vancouver Archives</li>
     </ul>
 
     <h3>Books, Scholarship and Historical Publications</h3>
@@ -37,6 +40,18 @@
       <li>S. S. Gossal, “Early East Indian (Sikh) Immigration and Canadian Attitudes” (1981).</li>
       <li>Doreen M. Indra, <a href="https://sacda.ufv.ca/collections/2021_07_6982"><cite>Ethnicity, Social Stratification, and Opinion Formation: An Analysis of Ethnic Portrayal in the Vancouver Newspaper Press, 1905–1976</cite></a> (1979).</li>
       <li>Sarjeet Singh Jagpal, <a href="https://sacda.ufv.ca/collections/2021_07_7183"><cite>Becoming Canadians: Pioneer Sikhs in Their Own Words</cite></a> (1994).</li>
+      <li>Amandeep Bal, “Pioneer Punjabis in North America: Racism, Empire and Birth of Ghadar” (2019).</li>
+      <li>Enakshi Dua, “Exclusion through Inclusion: Female Asian Migration in the Making of Canada as a White Settler Nation” (2007).</li>
+      <li>Tania Das Gupta, “Political Economy of Gender, Race, and Class: Looking at South Asian Immigrant Women in Canada” (1994).</li>
+      <li>Renisa Mawani, <cite>Across Oceans of Law: The Komagata Maru and Jurisdiction in the Time of Empire</cite> (2018).</li>
+      <li>John Price, “‘Orienting’ the Empire: Mackenzie King and the Aftermath of the 1907 Anti-Asian Riots” (2007/8).</li>
+      <li>Henry Tsang, <cite>White Riot: The Anti-Asian Riots in Vancouver</cite> (2023).</li>
+      <li>Kavita Sharma, <cite>The Ongoing Journey: Indian Migration to Canada</cite> (1997).</li>
+      <li>Peter Boag, <cite>Same-Sex Affairs: Constructing and Controlling Homosexuality in the Pacific Northwest</cite> (2003).</li>
+      <li>Hugh Johnston, <cite>Jewels of the Qila: The Remarkable Story of an Indo-Canadian Family</cite> (2011).</li>
+      <li>Hugh Johnston, <cite>Voyage of the Komagata Maru: the Sikh Challenge to Canada’s Colour Bar</cite> (2014).</li>
+      <li>Sarah Isabel Wallace, <cite>Not Fit to Stay: Public Health Panics and South Asian Exclusion</cite> (2017).</li>
+      <li>Nayan Shah, <cite>Stranger Intimacy: Contesting Race, Sexuality and the Law in the North American West</cite> (2011).</li>
       <li>Sushil Kumar Jain, <cite>East Indians in Canada</cite> (1971).</li>
       <li>Sohan Singh Josh, <cite>Hindustan Gadar Party: A Short History</cite> (2007).</li>
       <li>Charanji Lal Kangniwal, <cite>Life and Struggle: Baba Bhagwan Singh Dosanjh</cite> (2012).</li>
